@@ -44,7 +44,7 @@ public struct CaveMap: Sendable {
     }
 
     /// Every reflecting plane: walls first (same indices as `walls`), then floor, then ceiling.
-    public private(set) var surfaces: [Surface]
+    public private(set) var surfaces: [AcousticSurface]
     public var floorIndex: Int { walls.count }
     public var ceilingIndex: Int { walls.count + 1 }
 
@@ -65,25 +65,25 @@ public struct CaveMap: Sendable {
         return abs(a) / 2
     }
 
-    static func buildSurfaces(walls: [Wall], ceilingHeight: Float, floor: Material, ceiling: Material) -> [Surface] {
-        var s: [Surface] = []
+    static func buildSurfaces(walls: [Wall], ceilingHeight: Float, floor: Material, ceiling: Material) -> [AcousticSurface] {
+        var s: [AcousticSurface] = []
         for (i, w) in walls.enumerated() {
             let d = w.b - w.a
             let len = length2(d)
             let n2 = len > 0 ? Vec2(-d.y, d.x) / len : Vec2(1, 0)
-            s.append(Surface(index: i, kind: .wall, normal: Vec3(n2.x, n2.y, 0), offset: dot2(n2, w.a),
+            s.append(AcousticSurface(index: i, kind: .wall, normal: Vec3(n2.x, n2.y, 0), offset: dot2(n2, w.a),
                              a: w.a, b: w.b, zMax: min(w.height, ceilingHeight), material: w.material))
         }
-        s.append(Surface(index: walls.count, kind: .floor, normal: Vec3(0, 0, 1), offset: 0,
+        s.append(AcousticSurface(index: walls.count, kind: .floor, normal: Vec3(0, 0, 1), offset: 0,
                          a: .zero, b: .zero, zMax: 0, material: floor))
-        s.append(Surface(index: walls.count + 1, kind: .ceiling, normal: Vec3(0, 0, -1), offset: -ceilingHeight,
+        s.append(AcousticSurface(index: walls.count + 1, kind: .ceiling, normal: Vec3(0, 0, -1), offset: -ceilingHeight,
                          a: .zero, b: .zero, zMax: ceilingHeight, material: ceiling))
         return s
     }
 }
 
 /// One reflecting plane, precomputed for tracing.
-public struct Surface: Sendable {
+public struct AcousticSurface: Sendable {
     public enum Kind: Sendable { case wall, floor, ceiling }
     public let index: Int
     public let kind: Kind
