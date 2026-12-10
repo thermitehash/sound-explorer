@@ -1,0 +1,5 @@
+// Shared build settings. Do not put personal details here: this repository is public.
+// Copy Local.xcconfig.example to Local.xcconfig and fill in your own values there.
+BUNDLE_ID_PREFIX = org.example.soundexplorer
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"

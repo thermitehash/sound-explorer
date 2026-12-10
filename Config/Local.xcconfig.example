@@ -1,0 +1,4 @@
+// Copy to Config/Local.xcconfig (ignored by git) and set your own values.
+// DEVELOPMENT_TEAM is the 10-character Team ID shown in Xcode > Settings > Accounts.
+BUNDLE_ID_PREFIX = com.yourname
+DEVELOPMENT_TEAM = YOURTEAMID
