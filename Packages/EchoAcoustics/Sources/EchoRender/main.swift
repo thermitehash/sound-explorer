@@ -35,7 +35,7 @@ engine.onEchoInfo = { info in
 
 let head = Vec3(7, 6, 1.6)
 engine.setListener(position: head, yaw: 0)
-engine.addReflector(Reflector(id: "moth-1", position: Vec3(10, 14, 1.8), radius: 0.03, material: .mothFur))
+engine.addReflector(Reflector(id: "moth-1", position: Vec3(10, 14, 1.8), radius: 0.08, material: .mothFur))
 engine.addEmitter(id: "drip", position: Vec3(2, 3, 2.5), signal: .drip(rate: 0.7), gain: 0.15)
 
 var left: [Float] = [], right: [Float] = []

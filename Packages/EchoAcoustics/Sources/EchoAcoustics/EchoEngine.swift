@@ -33,6 +33,12 @@ public final class EchoEngine: @unchecked Sendable {
     public var selfSoundGain: Float = 0.15
     /// Quietest audible sound, dB full scale. Echoes below it are not traced.
     public var hearingFloorDB: Float = -66
+    /// Extra loudness (dB) for echoes off reflectors such as moths. At the
+    /// pitches people hear, a real moth is so small next to the wavelength
+    /// that it barely echoes (that is why bats call ultrasonically). This one
+    /// knob makes game creatures findable; the physics behind it (timing,
+    /// direction, Rayleigh brightness, Doppler) is unchanged. 0 = fully real.
+    public var reflectorEchoBoostDB: Float = 20
     /// Rays for the late tail of a ping. More is smoother and slower.
     public var pingRayCount = 1500
     /// Highest reflection order traced exactly for pings.
@@ -219,6 +225,7 @@ public final class EchoEngine: @unchecked Sendable {
         let map = self.map, atmosphere = self.atmosphere, head = listener
         let refl = reflectors.values.map { $0 }
         let floorDB = hearingFloorDB
+        let boost = powf(10, reflectorEchoBoostDB / 20)
         sceneLock.unlock()
 
         let floorAmp = powf(10, floorDB / 20)
@@ -229,7 +236,10 @@ public final class EchoEngine: @unchecked Sendable {
         let c = atmosphere.speedOfSound
 
         var arrivals = tracer.specularPaths(source: origin, listener: ear, directivity: directivity, maxDistance: maxDistance, minGain: minGain)
-        let echoes = tracer.reflectorEchoes(source: origin, listener: ear, directivity: directivity, maxDistance: maxDistance, minGain: minGain)
+        let echoes = tracer.reflectorEchoes(source: origin, listener: ear, directivity: directivity,
+                                            maxDistance: maxDistance, minGain: minGain / boost).map { a -> Arrival in
+            var b = a; b.gain = a.gain * boost; return b
+        }
         arrivals += echoes
         if diffraction {
             arrivals += tracer.diffractedPaths(source: origin, listener: ear, maxDistance: maxDistance).filter { $0.gain.max >= minGain }
@@ -271,7 +281,9 @@ public final class EchoEngine: @unchecked Sendable {
             let touched = Array(Set(echoes.compactMap { a -> String? in
                 if case let .reflector(rid) = a.kind { return rid } else { return nil }
             })).sorted()
-            let firstWall = arrivals.first { if case .reflection = $0.kind { return true } else { return false } }
+            // Nearest wall: the shortest single bounce off a wall (not the floor or ceiling).
+            let firstWall = arrivals.filter { $0.surfaces.count == 1 && $0.surfaces[0] < map.walls.count && $0.kind == .reflection(order: 1) }
+                .min { $0.pathLength < $1.pathLength }
             cb(EchoInfo(eventID: id, origin: origin, direction: direction, strength: strength, arrivals: arrivals,
                         touchedReflectors: touched, reverbTime: late.reverbTime(band: 1),
                         nearestWallDistance: firstWall.map { $0.pathLength / 2 }))

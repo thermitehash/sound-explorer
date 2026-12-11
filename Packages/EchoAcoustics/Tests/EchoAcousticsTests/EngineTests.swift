@@ -9,23 +9,28 @@ final class EngineTests: XCTestCase {
     }
 
     func testPingEchoArrivesFromTheRightSideAtTheRightTime() {
-        // Listener near the east wall of a large, soft room; ping east.
-        let map = CaveMap.box(width: 60, depth: 60, height: 6, walls: .limestone, floor: .moss, ceiling: .moss)
-        let engine = EchoEngine(map: map, synchronous: true)
-        engine.selfSoundGain = 0
-        var info: EchoInfo?
-        engine.onEchoInfo = { info = $0 }
-        engine.setListener(position: Vec3(50, 30, 1.6), yaw: 0)   // facing north, east wall 10 m to the right
-        engine.ping(origin: Vec3(50, 30, 1.6), direction: Vec3(1, 0, 0), strength: 1)
-        let sr = Int(engine.sampleRate)
-        let (l, r) = engine.render(frames: sr / 2)
-        XCTAssertEqual(info?.nearestWallDistance ?? 0, 10, accuracy: 0.05)
+        // Ping east from 10 m in front of the east wall, then from 50 m away:
+        // only the near case has a strong echo 2×10 m / c after the ping.
+        func run(eastWallDistance: Float) -> (l: [Float], r: [Float], info: EchoInfo?) {
+            let map = CaveMap.box(width: 50 + eastWallDistance, depth: 100, height: 6, walls: .limestone, floor: .moss, ceiling: .moss)
+            let engine = EchoEngine(map: map, synchronous: true)
+            engine.selfSoundGain = 0
+            var info: EchoInfo?
+            engine.onEchoInfo = { info = $0 }
+            engine.setListener(position: Vec3(50, 50, 1.6), yaw: 0)   // facing north, east wall to the right
+            engine.ping(origin: Vec3(50, 50, 1.6), direction: Vec3(1, 0, 0), strength: 1)
+            let (l, r) = engine.render(frames: Int(engine.sampleRate) / 2)
+            return (l, r, info)
+        }
+        let near = run(eastWallDistance: 10), far = run(eastWallDistance: 50)
+        XCTAssertEqual(near.info?.nearestWallDistance ?? 0, 10, accuracy: 0.05)
         let c = Atmosphere().speedOfSound
-        let echoAt = Int(20 / c * Float(sr))
-        let before = rms(l[(echoAt - 1500)..<(echoAt - 200)]) + rms(r[(echoAt - 1500)..<(echoAt - 200)])
-        let echoL = rms(l[echoAt..<(echoAt + 800)]), echoR = rms(r[echoAt..<(echoAt + 800)])
-        XCTAssertGreaterThan(echoR + echoL, before * 4, "echo should stand out at 2×10 m / c")
-        XCTAssertGreaterThan(echoR, echoL * 1.5, "east wall is on the listener's right")
+        let echoAt = Int(20 / c * 48_000)
+        let w = echoAt..<(echoAt + 800)
+        let nearL = rms(near.l[w]), nearR = rms(near.r[w])
+        let farLevel = rms(far.l[w]) + rms(far.r[w])
+        XCTAssertGreaterThan(nearL + nearR, farLevel * 2, "the wall's echo should stand out at 2×10 m / c")
+        XCTAssertGreaterThan(nearR, nearL * 1.5, "east wall is on the listener's right")
     }
 
     func testStrongerPingIsLouder() {
