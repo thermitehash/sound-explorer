@@ -14,8 +14,7 @@ been tested.
 ## What you need
 
 - An iPhone with iOS 17 or later, and headphones (AirPods Pro / Max add head tracking).
-- A Mac with Xcode 15 or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
-  (`brew install xcodegen`).
+- A Mac with Xcode 16 or later.
 - Optional: a Joy-Con 2 (R). Until it is connected, the iPhone itself is the aiming wand
   and the touch screen works as a stand-in controller.
 
@@ -23,7 +22,8 @@ been tested.
 
 1. `cp Config/Local.xcconfig.example Config/Local.xcconfig` and put your own Team ID and a
    bundle id prefix in it. That file is ignored by git, so it stays on your Mac.
-2. `xcodegen` in the repository folder, then open `EchoCave.xcodeproj`.
+2. Open `EchoCave.xcodeproj`. (Set your team in Local.xcconfig rather than in Xcode's
+   Signing tab, so your Team ID never ends up in the committed project file.)
 3. Pick your iPhone as the run destination and press Run.
 
 To run the game-logic tests on the Mac: `cd Packages/EchoCaveGame && swift test`.
