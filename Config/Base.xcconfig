@@ -2,4 +2,5 @@
 // Copy Local.xcconfig.example to Local.xcconfig and fill in your own values there.
 BUNDLE_ID_PREFIX = org.example.soundexplorer
 DEVELOPMENT_TEAM =
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
 #include? "Local.xcconfig"
