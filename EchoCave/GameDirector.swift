@@ -13,7 +13,7 @@ final class GameDirector: ObservableObject {
     // Devices
     private let audio = AudioSystem()
     private let haptics = Haptics()
-    private let narrator = Narrator()
+    private let narrator: Narrator
     private let phoneWand = PhoneWand()
     private let head = HeadTracker()
     private let joyCon2 = JoyCon2BLE()
@@ -55,6 +55,7 @@ final class GameDirector: ObservableObject {
     private var lockProbe: (time: TimeInterval, pad: Int, wand: Int, head: Int)?
 
     init() {
+        narrator = Narrator(engine: audio.engine)
         let g = CaveGame()
         game = g
         acoustics = AcousticsBridge(level: g.level, walls: g.activeWalls)
@@ -67,7 +68,7 @@ final class GameDirector: ObservableObject {
         joyCon2.onReady = { [weak self] in self?.controllerConnected() }
         systemPad.onConnect = { [weak self] _ in self?.controllerConnected() }
         narrator.onSpeakingChanged = { [weak self] speaking in
-            DispatchQueue.main.async { self?.audio.worldVolume = speaking ? 0.6 : 1.0 }
+            self?.audio.speechDuck = speaking
         }
         narrator.isQuietMoment = { [weak self] in
             guard let self else { return true }
@@ -199,6 +200,7 @@ final class GameDirector: ObservableObject {
 
         acoustics.setListener(position: game.listenerPosition, heading: headHeading, pitch: 0)
         narrator.pump()
+        audio.updateDuck(dt: dt)
     }
 
     private func play(dt: Double, now: Double, facePressed: Bool, triggerPressed: Bool, triggerReleased: Bool) {
