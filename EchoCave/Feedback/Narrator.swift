@@ -288,6 +288,7 @@ final class Narrator: NSObject, AVSpeechSynthesizerDelegate {
 }
 
 /// Every spoken line in one place, so the wording is easy to review and change.
+/// Keep docs/VOICE-LINES.md (the recording script) in step with any change here.
 enum Lines {
     static let welcome = "Welcome to Hidden Echoes."
     static let headphones = "This game is made for headphones. Please put them on."
