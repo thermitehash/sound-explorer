@@ -10,6 +10,11 @@
   the game demonstrates a sound, the player copies it, a reward chime confirms it.
 - Speech only where words really help (setup and gentle hints). It is calm, waits for a
   quiet moment, and never cuts into play.
+- The voice is the most natural one installed (Premium, then Enhanced, in the player's
+  own accent), a little slower than normal with a breath between sentences, warmed and
+  softened through the game's audio engine. The cave eases down under it and drifts back.
+  For the best voice, download a Premium one on the iPhone: Settings > Accessibility >
+  Read & Speak (Spoken Content on older iOS) > Voices > English, e.g. Ava or Zoe (Premium).
 
 ## Controls
 

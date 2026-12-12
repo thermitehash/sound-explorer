@@ -55,11 +55,24 @@ final class AudioSystem {
         return AVAudioSession.sharedInstance().currentRoute.outputs.contains { wired.contains($0.portType) }
     }
 
-    /// World volume (ducked under speech and while paused).
-    var worldVolume: Float {
-        get { worldMixer.outputVolume }
-        set { worldMixer.outputVolume = newValue }
+    /// World volume (lowered while paused). Speech ducking is applied on top of this.
+    var worldVolume: Float = 1 { didSet { applyWorldVolume() } }
+
+    /// Set true while the narrator speaks: the cave eases down underneath the voice
+    /// and drifts back up afterwards, instead of jumping.
+    var speechDuck = false
+    private var duck: Float = 1
+
+    /// Call every frame.
+    func updateDuck(dt: Double) {
+        let target: Float = speechDuck ? 0.55 : 1
+        let seconds: Float = speechDuck ? 0.6 : 1.4      // down gently, up more gently
+        let step = Float(dt) / seconds * 0.45
+        duck = duck < target ? min(target, duck + step) : max(target, duck - step)
+        applyWorldVolume()
     }
+
+    private func applyWorldVolume() { worldMixer.outputVolume = worldVolume * duck }
 
     // MARK: Interface sounds (not spatialised)
 
