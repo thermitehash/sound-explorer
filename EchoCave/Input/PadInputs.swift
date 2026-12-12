@@ -81,7 +81,7 @@ final class TouchSurfaceView: UIView {
         backgroundColor = .black
         isMultipleTouchEnabled = true
         isAccessibilityElement = true
-        accessibilityLabel = "Echo Cave"
+        accessibilityLabel = "Hidden Echoes"
         accessibilityHint = "Play with your controller. Touch and hold to ping if you have none."
         accessibilityTraits = .allowsDirectInteraction
     }

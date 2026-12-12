@@ -57,7 +57,7 @@ final class Narrator: NSObject, AVSpeechSynthesizerDelegate {
 
 /// Every spoken line in one place, so the wording is easy to review and change.
 enum Lines {
-    static let welcome = "Welcome to Echo Cave."
+    static let welcome = "Welcome to Hidden Echoes."
     static let headphones = "This game is made for headphones. Please put them on."
     static let pairJoyCon = "To connect your Joy-Con 2, press and hold the small round sync button on the side that clips onto the console, until its lights run. I'll chime when I hear it."
     static let touchFallback = "No controller yet? You can touch and hold the screen to ping, and use two fingers to walk."

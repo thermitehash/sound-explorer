@@ -1,4 +1,6 @@
-# Sound Explorer: Echo Cave
+# Sound Explorer: Hidden Echoes
+
+The game was called Echo Cave while in development; the code and project still use that name.
 
 An iPhone game played entirely by sound through headphones. No visuals. Made for blind
 players and for anyone who can't look at their phone.
