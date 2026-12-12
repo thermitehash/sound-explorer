@@ -13,7 +13,7 @@ import AVFoundation
 ///   gently underneath it rather than jumping.
 /// If rendering into the engine doesn't work for a voice, it falls back to speaking
 /// directly, with the same voice and pacing.
-final class Narrator: NSObject, AVSpeechSynthesizerDelegate {
+final class Narrator: NSObject, AVSpeechSynthesizerDelegate, @unchecked Sendable {   // used on the main thread only
     private let synth = AVSpeechSynthesizer()
     let voice: AVSpeechSynthesisVoice?
     private var queue: [String] = []
